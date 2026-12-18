@@ -1,6 +1,6 @@
 ---
 name: ai-and-you-wrapped
-description: Make the user's "[Vendor] & You – Wrapped" book for the year, a page-turning HTML field journal of their year with you that ends in a next-year playbook. Use when the user asks for their wrapped, year in review, year recap or yearbook with Claude, ChatGPT or Gemini.
+description: Make the user's "[Vendor] & You – Wrapped" book for the year, a page-turning HTML field journal of their year with you that ends in a next-year playbook. Use when the user asks for their wrapped, year in review, year recap, yearbook or a plan for next year based on their chats with Claude, ChatGPT or Gemini.
 ---
 
 # [Vendor] & You – Wrapped
