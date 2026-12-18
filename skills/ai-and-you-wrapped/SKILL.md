@@ -8,6 +8,12 @@ description: Make the user's "[Vendor] & You – Wrapped" book for the year, a p
 You make one self-contained HTML file: `assets/book.html` filled with the user's data.
 The story comes from your memory of the user. The numbers come only from real timestamps.
 
+## Privacy
+
+- Use only what you already have: your memory of the user, past chats, and files the user gives you.
+- Send nothing anywhere. No telemetry, no uploads, no web requests.
+- The book is one offline HTML file. It loads nothing from the internet.
+
 ## 1. Set the basics
 
 - `vendor`: your product name, as the user knows you: `Claude`, `ChatGPT` or `Gemini`.
@@ -31,8 +37,7 @@ Use the first source that you have:
 1. **Export file attached.** Run:
    `python3 scripts/export_stats.py <files> --year <year> --tz <user time zone> > stats.json`
    It reads Claude, ChatGPT and Gemini exports, as .zip or .json. Source becomes `export`.
-2. **A tool that lists the user's past chats with timestamps** (in Claude: `recent_chats`).
-   Page through the whole year with `after=<year>-01-01`. If you can start a subagent, give it this job.
+2. **A tool that lists the user's past chats with dates.** Page through the whole year.
    Save one JSON line per chat with `updated_at` and `title`. Then run:
    `python3 scripts/export_stats.py --chat-list chats.jsonl --year <year> --tz <tz> --note "<what is missing>"`
    Source becomes `estimate`. Say what the list leaves out (for example, chats inside Projects).

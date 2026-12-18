@@ -44,6 +44,10 @@ Get your export:
 
 The book reads the export in your browser. Nothing is uploaded.
 
+## Privacy
+
+No telemetry. The skill uses only your AI's memory and files you give it. The book is one offline HTML file that loads nothing from the internet and sends nothing anywhere.
+
 ## No skill support? Use this prompt
 
 Paste this into any AI app that has memory turned on:
@@ -68,7 +72,7 @@ All skill files live in `skills/ai-and-you-wrapped/`.
 | `references/vendors.md` | What each app offers for memory, exports and output |
 | `docs/index.html` (repo root) | The demo book on GitHub Pages |
 
-Fonts: Big Shoulders Display and Kalam (SIL Open Font License), loaded from jsDelivr. Sounds are made in the browser.
+The book uses the fonts already on your device, so it works offline. Sounds are made in the browser.
 
 ## License
 
