@@ -1,4 +1,4 @@
-# [Vendor] & You – Wrapped
+# AI & You – Wrapped
 
 Your year with Claude, ChatGPT or Gemini, as a yellow field book you can flip through.
 Six spreads: your year, what you built, how you worked, what it covered, your rhythm, and a playbook for next year.
