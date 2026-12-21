@@ -65,3 +65,10 @@ Do not write them by hand.
 | messages (sent by the user), words (both sides), avg_turns, longest_chat | yes | no |
 
 `source.stats` is `export`, `estimate` or `none`. With `estimate`, the book puts "≈" before each number.
+
+## Card pack
+
+The pack (`--variant pack`) uses this same file. It picks up to 5 cards by itself, in this order:
+the postcard moment, longest streak, days active, messages (or chats), builds, then one badge,
+one topic, peak hour, words and one quote. The first card it picks is legendary, the next epic,
+then two rare and one common. Cards are revealed from common to legendary.

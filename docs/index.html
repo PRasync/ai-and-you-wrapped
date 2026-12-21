@@ -952,8 +952,20 @@
         bottom: -1px;
         right: 1.6em;
         width: 0.75em;
-        background: linear-gradient(90deg, #20232a, #3a3f48 50%, #20232a);
+        background:
+          linear-gradient(90deg, rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.14) 50%, rgba(0, 0, 0, 0.3)),
+          var(--band, #20232a);
         box-shadow: 0 0 0.4em rgba(0, 0, 0, 0.4);
+      }
+      .cover.dark h1 {
+        text-shadow:
+          0 1px 0 rgba(0, 0, 0, 0.45),
+          0 -1px 0 rgba(255, 255, 255, 0.12);
+      }
+      .cover.dark .lab {
+        background: #efe9d2;
+        border-color: rgba(255, 255, 255, 0.55);
+        color: var(--cover);
       }
       /* desk extras */
       #leaves {
@@ -1142,10 +1154,10 @@
     <script type="application/json" id="book-data">
 {"vendor":"ChatGPT","year":2026,"name":"Maya","generated":"2026-12-18","story":{"headline":"The year your weekend ideas got real users.","builds":[{"name":"Pantry Planner","what":"Turns what's in the fridge into a week of dinners","month":2},{"name":"Studio Portfolio","what":"Rebuilt with case studies instead of thumbnails","month":4},{"name":"Invoice Helper","what":"Spreadsheet that drafts invoices and chases late ones","month":6},{"name":"Plant Bot","what":"Telegram bot that reminds the flat to water the plants","month":8},{"name":"Book Club Picker","what":"Voting page that picks the next book for 12 friends","month":10},{"name":"Design Crit Kit","what":"Checklist and prompts for faster design reviews","month":11}],"topics":[{"name":"UX writing","weight":5,"note":"Onboarding, empty states, buttons"},{"name":"Spreadsheets","weight":4,"note":"Formulas, invoices, budgets"},{"name":"First Python","weight":3,"note":"Scripts, bots, a first API"},{"name":"Cooking","weight":3,"note":"Meal plans, swaps, batch cooking"},{"name":"Speaking","weight":2,"note":"Talk outline, slides, nerves"},{"name":"Lisbon trip","weight":2,"note":"Routes, packing, cafés"}],"quotes":[{"text":"Make it boring to use. Boring means it works.","from":"You, on the invoice helper, June"},{"text":"Ship the ugly version first, then make it pretty.","from":"You, March"}],"badges":[{"label":"Evening builder","why":"Most chats started after 8 pm"},{"label":"Streak keeper","why":"Two weeks straight in October"},{"label":"Range","why":"Design, code and cooking in one year"}],"skills_2027":[{"name":"SQL basics","why":"Answer your own product questions"},{"name":"Public speaking","why":"Give the design-crit talk you drafted"},{"name":"Testing in Python","why":"Keep the bots from breaking"},{"name":"Pricing","why":"Charge for the invoice helper"}],"postcard":{"title":"First real users","text":"Twelve friends used the book club picker on the first night. Nobody asked how it worked.","date":"2026-10-17"},"playbook":{"bets":[{"title":"Sell Invoice Helper as a template","why":"Three freelancers already asked for a copy. Charge for the next one."},{"title":"Give one talk on design reviews","why":"Your crit kit is ready. A meetup slot is the next step."},{"title":"Ship one project a quarter","why":"Four small launches beat twelve half-built ideas."}],"keep":["Building for people you know","Shipping the ugly version first","Evening build sessions"],"stop":["Rebuilding the portfolio again","Starting projects on Sunday night","Saying yes to every side gig"]},"closing":"You started the year asking how to write a formula and ended it with real users. Next year, charge for something."},"stats":{"active_days":171,"chats":291,"months":[18,9,31,20,38,26,28,26,27,36,20,12],"weekdays":[378,411,405,306,275,217,266],"hours":[164,64,21,15,1,5,9,13,65,83,63,52,57,95,44,66,78,75,122,197,200,236,284,249],"peak_day":"Tuesday","peak_hour":22,"longest_streak":14,"busiest_day":{"date":"2026-06-30","count":34},"first_entry":{"date":"2026-01-03","title":"Batch cooking for a busy week"},"messages":2258,"words":387196,"avg_turns":7.8,"longest_chat":{"title":"Plant bot reminder schedule","turns":14}},"source":{"stats":"export","note":"Sample book for a made-up person. Run the skill to make yours."}}
 </script>
-<a id="getit" href="https://github.com/PRasync/ai-and-you-wrapped">Make your own book</a>
-<style>#getit{position:fixed;top:max(14px,env(safe-area-inset-top));right:16px;z-index:6;font:600 15px "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.04em;color:#1d2633;background:#e1b12c;border-radius:999px;padding:10px 16px;text-decoration:none}@media(max-width:760px){#getit{top:auto;bottom:max(70px,env(safe-area-inset-bottom));right:50%;transform:translateX(50%)}}</style>
-<script>(()=>{const names={chatgpt:"ChatGPT",gemini:"Gemini",claude:"Claude"};const v=names[location.hash.slice(1).toLowerCase()];if(v){const el=document.getElementById("book-data");const d=JSON.parse(el.textContent);d.vendor=v;el.textContent=JSON.stringify(d).replace(/</g,"\\u003c")}addEventListener("hashchange",()=>location.reload())})();</script>
-
+<a id="getit" href="https://github.com/PRasync/ai-and-you-wrapped">Make your own</a>
+    <style>#getit{position:fixed;top:max(14px,env(safe-area-inset-top));right:16px;z-index:6;font:600 15px "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.04em;color:#1d2633;background:#e1b12c;border-radius:999px;padding:10px 16px;text-decoration:none}@media(max-width:760px){#getit{top:auto;bottom:max(70px,env(safe-area-inset-bottom));right:50%;transform:translateX(50%)}}</style>
+    <script>(()=>{const names={chatgpt:"ChatGPT",gemini:"Gemini",claude:"Claude"};const v=names[location.hash.slice(1).toLowerCase()];if(v){const el=document.getElementById("book-data");const d=JSON.parse(el.textContent);d.vendor=v;el.textContent=JSON.stringify(d).replace(/</g,"\\u003c")}addEventListener("hashchange",()=>location.reload())})();</script>
+    
 
     <script>
       (() => {
@@ -1233,8 +1245,46 @@
         }
 
         /* ---------- pages ---------- */
+        // Cover look per app: its own color and line art. No logos.
+        const THEMES = {
+          chatgpt: { cover: "#e1b12c", ink: "#3b2a0a", spine: "#2b2f36", band: "#20232a", art: "topo" },
+          gemini: { cover: "#27306a", ink: "#e6e3fb", spine: "#151a3f", band: "#12163a", art: "stars", dark: true },
+          claude: { cover: "#b9694b", ink: "#2c1309", spine: "#5b2316", band: "#4a1710", art: "sprig" },
+        };
+        function theme() {
+          return THEMES[String(D.vendor).toLowerCase().replace(/[^a-z]/g, "")] || THEMES.chatgpt;
+        }
+        function artSvg(inner, ink, op) {
+          return `<svg viewBox="0 0 300 240" aria-hidden="true"><g fill="none" stroke="${ink}" stroke-opacity="${op}" stroke-width="1.2" stroke-linecap="round">${inner}</g></svg>`;
+        }
+        // A star chart: two rings and a made-up constellation of dots
+        function stars(ink) {
+          const pts = [[58, 168], [96, 122], [142, 138], [176, 86], [222, 104], [246, 58], [204, 170], [120, 196]];
+          const links = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [2, 6], [2, 7]];
+          let g = `<circle cx="150" cy="120" r="108"/><circle cx="150" cy="120" r="72" stroke-dasharray="2 7"/><path d="M42 120H258M150 12V228" stroke-dasharray="1 6"/>`;
+          g += links.map(([a, b]) => `<line x1="${pts[a][0]}" y1="${pts[a][1]}" x2="${pts[b][0]}" y2="${pts[b][1]}"/>`).join("");
+          g += pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 2.2 : 3.6}" fill="${ink}" fill-opacity=".8" stroke="none"/>`).join("");
+          return artSvg(g, ink, 0.4);
+        }
+        // A pressed leaf sprig along a curved stem
+        function sprig(ink) {
+          const P = [[70, 236], [110, 170], [160, 120], [236, 30]];
+          const at = (t) => {
+            const u = 1 - t;
+            const k = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+            return [0, 1].map((j) => k.reduce((a, w, i) => a + w * P[i][j], 0));
+          };
+          let g = `<path d="M${P[0]} C${P[1]} ${P[2]} ${P[3]}"/>`;
+          [0.16, 0.3, 0.44, 0.58, 0.72, 0.86].forEach((t, i) => {
+            const [x, y] = at(t), [x2, y2] = at(t + 0.01);
+            const ang = (Math.atan2(y2 - y, x2 - x) * 180) / Math.PI + (i % 2 ? 48 : -48);
+            const len = 1.25 - t * 0.5;
+            g += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(0)}) scale(${len.toFixed(2)})"><path d="M0 0C10-11 32-12 46 0C32 12 10 11 0 0Z"/><path d="M2 0H40" stroke-opacity=".6"/></g>`;
+          });
+          return artSvg(g, ink, 0.45);
+        }
         // Contour lines on the cover, drawn in code (no image file)
-        function topo() {
+        function topo(ink) {
           let paths = "";
           for (let k = 0; k < 7; k++) {
             const r0 = 18 + k * 13;
@@ -1246,7 +1296,7 @@
             }
             paths += `<path d="${d}Z"/>`;
           }
-          return `<svg viewBox="0 0 300 240" aria-hidden="true"><g fill="none" stroke="#3b2a0a" stroke-opacity=".22" stroke-width="1.2">${paths}</g></svg>`;
+          return artSvg(paths, ink, 0.22);
         }
         // Shrink the cover title until it fits (device fonts vary in width)
         function fitCover() {
@@ -1261,7 +1311,9 @@
           }
         }
         function cover() {
-          return `<div class="cover"><div class="spine"></div><div class="cv"><p class="kick">Field book</p><h1><span>${esc(D.vendor)} &amp; You</span><span class="y">${esc(D.year)} Wrapped</span></h1><div class="topo">${topo()}</div><div class="lab"><small>Kept by</small><span>${esc(D.name) || "&nbsp;"}</span></div><p class="no">No. ${esc(D.year)}</p></div><div class="band"></div></div>`;
+          const t = theme(),
+            art = { topo, stars, sprig }[t.art](t.ink);
+          return `<div class="cover${t.dark ? " dark" : ""}" style="--cover:${t.cover};--cover-ink:${t.ink};--spine:${t.spine};--band:${t.band}"><div class="spine"></div><div class="cv"><p class="kick">Field book</p><h1><span>${esc(D.vendor)} &amp; You</span><span class="y">${esc(D.year)} Wrapped</span></h1><div class="topo">${art}</div><div class="lab"><small>Kept by</small><span>${esc(D.name) || "&nbsp;"}</span></div><p class="no">No. ${esc(D.year)}</p></div><div class="band"></div></div>`;
         }
         function inside() {
           const s = D.story;
@@ -2117,13 +2169,14 @@
           const c = cv.getContext("2d");
           const P = '"Big Shoulders Display","Arial Narrow","Roboto Condensed",sans-serif',
             K = '"Kalam","Segoe Print","Bradley Hand",cursive';
-          c.fillStyle = "#e1b12c";
+          const th = theme();
+          c.fillStyle = th.cover;
           c.fillRect(0, 0, W, H);
           for (let i = 0; i < 9000; i++) {
-            c.fillStyle = `rgba(70,45,0,${Math.random() * 0.06})`;
+            c.fillStyle = `rgba(0,0,0,${Math.random() * 0.07})`;
             c.fillRect(Math.random() * W, Math.random() * H, 2, 2);
           }
-          c.fillStyle = "#2b2f36";
+          c.fillStyle = th.spine;
           c.fillRect(0, 0, 70, H);
           c.strokeStyle = "rgba(255,255,255,.3)";
           c.setLineDash([14, 10]);
@@ -2133,14 +2186,14 @@
           c.lineTo(56, H - 30);
           c.stroke();
           c.setLineDash([]);
-          c.fillStyle = "#3b2a0a";
+          c.fillStyle = th.ink;
           c.font = `800 30px ${P}`;
           c.fillText("FIELD BOOK", 130, 120);
           c.font = `800 118px ${P}`;
           c.fillText(`${D.vendor} & You`, 124, 240);
           c.font = `800 64px ${P}`;
           c.fillText(`${D.year} Wrapped`, 128, 318);
-          c.fillStyle = "#2a2f6b";
+          c.fillStyle = th.ink;
           c.font = `700 48px ${K}`;
           c.fillText(D.name || "", 130, 400);
           const t = D.stats,
@@ -2154,22 +2207,22 @@
           tiles.slice(0, 4).forEach((x, i) => {
             const bx = 130 + (i % 2) * 440,
               by = 470 + Math.floor(i / 2) * 190;
-            c.fillStyle = "rgba(255,250,225,.6)";
+            c.fillStyle = "rgba(255,250,225,.82)";
             c.fillRect(bx, by, 410, 160);
-            c.strokeStyle = "#3b2a0a";
+            c.strokeStyle = th.dark ? th.spine : th.ink;
             c.lineWidth = 4;
             c.strokeRect(bx, by, 410, 160);
             c.fillStyle = "#5b3d8c";
             c.font = `800 84px ${P}`;
             c.fillText(x[0], bx + 24, by + 92);
-            c.fillStyle = "#3b2a0a";
+            c.fillStyle = "#2c2a26";
             c.font = `400 30px ${K}`;
             c.fillText(x[1], bx + 26, by + 138);
           });
           let y = 900;
           const bets = D.story.playbook.bets.slice(0, 3);
           if (bets.length) {
-            c.fillStyle = "#3b2a0a";
+            c.fillStyle = th.ink;
             c.font = `800 44px ${P}`;
             c.fillText(`My ${+D.year + 1} bets`, 130, y);
             y += 56;
@@ -2180,15 +2233,18 @@
             });
           }
           c.font = `600 26px ${P}`;
-          c.fillStyle = "rgba(59,42,10,.75)";
+          c.fillStyle = th.ink;
+          c.globalAlpha = 0.75;
           c.fillText(`Unofficial · made with the “${D.vendor} & You” skill`, 130, H - 60);
+          c.globalAlpha = 1;
+          const stampInk = th.dark ? th.ink : "#5b3d8c";
           c.save();
           c.translate(830, 392);
           c.rotate(-0.15);
-          c.strokeStyle = "#5b3d8c";
+          c.strokeStyle = stampInk;
           c.lineWidth = 7;
           c.strokeRect(-150, -46, 300, 92);
-          c.fillStyle = "#5b3d8c";
+          c.fillStyle = stampInk;
           c.font = `800 46px ${P}`;
           c.textAlign = "center";
           c.fillText(`SURVEYED ${D.year}`, 0, 16);

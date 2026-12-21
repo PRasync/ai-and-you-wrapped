@@ -1,0 +1,1312 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Your AI &amp; You – Wrapped card pack</title>
+    <style>
+      :root {
+        --stage: #0b0c10;
+        --ink: #f3efe6;
+        --cw: 300px; /* card width, set by script */
+        --ch: 430px; /* card height */
+        --pw: 300px; /* pack width */
+        --ph: 450px; /* pack height */
+        --print: "Big Shoulders Display", "Bahnschrift Condensed", "Avenir Next Condensed", "Arial Narrow",
+          sans-serif-condensed, "Roboto Condensed", "Helvetica Neue", sans-serif;
+        --body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+        --common: #aab3bd;
+        --rare: #4aa3ff;
+        --epic: #b07bff;
+        --legendary: #ffcf5a;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+        background: var(--stage);
+        color: var(--ink);
+        font-family: var(--body);
+        -webkit-tap-highlight-color: transparent;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid #ffd76a;
+        outline-offset: 3px;
+      }
+
+      /* stage: spotlight, floor rings, dust */
+      #stage {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        perspective: 1400px;
+        background:
+          radial-gradient(70% 55% at 50% 38%, rgba(255, 236, 190, 0.1), transparent 70%),
+          radial-gradient(120% 80% at 50% 100%, #15171e, transparent 70%),
+          var(--stage);
+      }
+      #beam {
+        position: absolute;
+        left: 50%;
+        top: -5%;
+        width: min(90vw, 760px);
+        height: 105%;
+        transform: translateX(-50%);
+        clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+        background: linear-gradient(rgba(255, 238, 200, 0.22), rgba(255, 238, 200, 0.05) 75%, transparent);
+        pointer-events: none;
+        transition: opacity 1s;
+      }
+      #floor {
+        position: absolute;
+        left: 50%;
+        top: 76%;
+        width: min(150vw, 1300px);
+        height: 220px;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+      #floor i {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      #floor i:nth-child(2) {
+        inset: 20% 18%;
+        border-color: rgba(255, 255, 255, 0.07);
+      }
+      #floor i:nth-child(3) {
+        inset: 38% 34%;
+        border-color: rgba(255, 120, 80, 0.25);
+      }
+      #fx {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 40;
+      }
+      #flash {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 39;
+        opacity: 0;
+        background: radial-gradient(circle at 50% 45%, var(--fl, #fff) 0, transparent 60%);
+      }
+      #flash.go {
+        animation: flash 0.9s ease-out;
+      }
+      @keyframes flash {
+        from {
+          opacity: 0.85;
+        }
+        to {
+          opacity: 0;
+        }
+      }
+
+      /* the foil pack */
+      #pack {
+        position: absolute;
+        left: 50%;
+        top: 46%;
+        width: var(--pw);
+        height: var(--ph);
+        margin: calc(var(--ph) / -2) 0 0 calc(var(--pw) / -2);
+        transform: rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg));
+        transition:
+          transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1),
+          opacity 0.6s;
+        z-index: 20;
+        touch-action: none;
+        cursor: grab;
+        filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.6));
+        animation: hover 4s ease-in-out infinite alternate;
+      }
+      @keyframes hover {
+        from {
+          translate: 0 -6px;
+        }
+        to {
+          translate: 0 6px;
+        }
+      }
+      #pack.gone {
+        transform: translateY(70vh) rotate(4deg);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .foil {
+        --base: #c8961e;
+        --hi: #ffe8a3;
+        --lo: #6e4b0c;
+        position: absolute;
+        left: 0;
+        right: 0;
+        background:
+          repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 2px, transparent 2px 9px),
+          radial-gradient(120% 60% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.35)),
+          linear-gradient(
+            100deg,
+            var(--lo) 0%,
+            var(--base) 14%,
+            var(--hi) 28%,
+            var(--base) 40%,
+            var(--lo) 55%,
+            var(--base) 70%,
+            var(--hi) 84%,
+            var(--base) 100%
+          );
+        background-size:
+          auto,
+          100% var(--ph),
+          100% var(--ph);
+      }
+      #ptop {
+        top: 0;
+        height: 15%;
+        transform-origin: var(--ox, 100%) 100%;
+        transition:
+          transform 0.25s,
+          opacity 0.6s;
+        z-index: 2;
+      }
+      #ptop.fly {
+        transition:
+          transform 0.8s cubic-bezier(0.2, 0.7, 0.3, 1),
+          opacity 0.8s;
+        opacity: 0;
+      }
+      #pbody {
+        top: 15%;
+        bottom: 0;
+        background-position:
+          0 0,
+          0 calc(var(--ph) * -0.15),
+          0 calc(var(--ph) * -0.15);
+      }
+      .crimp {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 8%;
+        background: repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.25) 0 2px,
+          rgba(0, 0, 0, 0.25) 2px 4px
+        );
+        opacity: 0.8;
+      }
+      #ptop .crimp {
+        top: 0;
+        height: 50%;
+      }
+      #pbody .crimp {
+        bottom: 0;
+        height: 9.5%;
+      }
+      .tearline {
+        position: absolute;
+        left: 6%;
+        right: 6%;
+        bottom: 4px;
+        border-bottom: 1.5px dashed rgba(0, 0, 0, 0.35);
+      }
+      .notch {
+        position: absolute;
+        right: 5%;
+        bottom: 10%;
+        font: 700 calc(var(--pw) * 0.042) / 1 var(--print);
+        letter-spacing: 0.08em;
+        color: var(--pink, rgba(0, 0, 0, 0.55));
+      }
+      .print {
+        position: absolute;
+        inset: 10% 10% 16%;
+        display: flex;
+        flex-direction: column;
+        color: var(--pink, #3a2600);
+      }
+      .print .kick {
+        font: 700 calc(var(--pw) * 0.05) / 1 var(--print);
+        letter-spacing: 0.28em;
+        opacity: 0.75;
+      }
+      .print h1 {
+        font: 800 calc(var(--pw) * 0.17) / 0.88 var(--print);
+        margin-top: 0.3em;
+        text-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.35),
+          0 -1px 0 rgba(0, 0, 0, 0.25);
+      }
+      .print .yr {
+        font: 800 calc(var(--pw) * 0.085) / 1 var(--print);
+        margin-top: 0.4em;
+      }
+      .print .count {
+        margin-top: auto;
+        align-self: flex-start;
+        font: 700 calc(var(--pw) * 0.05) / 1 var(--print);
+        letter-spacing: 0.12em;
+        border: 2px solid currentColor;
+        border-radius: 999px;
+        padding: 0.45em 0.9em;
+      }
+      #glare {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 3;
+        mix-blend-mode: soft-light;
+        background: radial-gradient(
+          40% 30% at var(--gx, 30%) var(--gy, 25%),
+          rgba(255, 255, 255, 0.85),
+          transparent 70%
+        );
+        transition: opacity 0.4s;
+      }
+
+      /* cards */
+      #deck {
+        position: absolute;
+        inset: 0;
+        z-index: 30;
+        pointer-events: none;
+      }
+      .card {
+        position: absolute;
+        left: 50%;
+        top: 46%;
+        width: var(--cw);
+        height: var(--ch);
+        margin: calc(var(--ch) / -2) 0 0 calc(var(--cw) / -2);
+        transform: translate(var(--x, 0), var(--y, 0)) rotate(var(--r, 0deg)) scale(var(--s, 1));
+        transition: transform 0.75s cubic-bezier(0.25, 0.8, 0.25, 1);
+        pointer-events: auto;
+        cursor: pointer;
+        perspective: 1200px;
+        font-size: calc(var(--cw) / 18);
+      }
+      .card.hidden {
+        visibility: hidden;
+      }
+      .tilt {
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+        transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+        transition: transform 0.2s;
+      }
+      .flip {
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+        transform: rotateY(180deg);
+        transition: transform 0.8s cubic-bezier(0.3, 0.7, 0.2, 1);
+      }
+      .card.up .flip {
+        transform: rotateY(0deg);
+      }
+      .face {
+        position: absolute;
+        inset: 0;
+        border-radius: 1em;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        overflow: hidden;
+      }
+      .face.back {
+        transform: rotateY(180deg);
+        background:
+          repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 12px),
+          repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 12px),
+          linear-gradient(160deg, #262a36, #12141b);
+        border: 0.45em solid #3a3f4d;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+      }
+      .back .em {
+        width: 55%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.25);
+        display: grid;
+        place-items: center;
+        text-align: center;
+        font: 800 1.4em/1 var(--print);
+        color: rgba(255, 255, 255, 0.7);
+        letter-spacing: 0.06em;
+      }
+      .back .em small {
+        display: block;
+        font-size: 0.55em;
+        letter-spacing: 0.3em;
+        margin-top: 0.4em;
+        opacity: 0.7;
+      }
+      .face.front {
+        --rc: var(--common);
+        padding: 0.45em;
+        background: linear-gradient(150deg, var(--rc), color-mix(in srgb, var(--rc) 35%, #000));
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+      }
+      .r-rare .front {
+        --rc: var(--rare);
+      }
+      .r-epic .front {
+        --rc: var(--epic);
+      }
+      .r-legendary .front {
+        --rc: var(--legendary);
+      }
+      .card.up .front {
+        box-shadow:
+          0 0 2.2em color-mix(in srgb, var(--rc) 55%, transparent),
+          0 20px 40px rgba(0, 0, 0, 0.55);
+      }
+      .card.up.r-legendary .front,
+      .card.up.r-epic .front {
+        animation: pulse 2.4s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        50% {
+          box-shadow:
+            0 0 3.6em color-mix(in srgb, var(--rc) 75%, transparent),
+            0 20px 40px rgba(0, 0, 0, 0.55);
+        }
+      }
+      .in {
+        position: relative;
+        height: 100%;
+        border-radius: 0.7em;
+        background:
+          radial-gradient(90% 50% at 50% 30%, color-mix(in srgb, var(--rc) 22%, transparent), transparent),
+          linear-gradient(#171a22, #0e1016);
+        display: flex;
+        flex-direction: column;
+        padding: 0.9em 1em 0.8em;
+        overflow: hidden;
+      }
+      .in header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font: 700 0.8em/1 var(--print);
+        letter-spacing: 0.1em;
+      }
+      .rar {
+        color: var(--rc);
+        border: 1.5px solid var(--rc);
+        border-radius: 999px;
+        padding: 0.3em 0.7em;
+      }
+      .num {
+        opacity: 0.6;
+      }
+      .art {
+        width: 34%;
+        aspect-ratio: 1;
+        margin: 0.9em auto 0.6em;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(circle, color-mix(in srgb, var(--rc) 35%, transparent), transparent 70%);
+        border: 1.5px solid color-mix(in srgb, var(--rc) 60%, transparent);
+      }
+      .art svg {
+        width: 52%;
+        height: 52%;
+        stroke: var(--rc);
+      }
+      .val {
+        text-align: center;
+        font: 800 3.4em/0.95 var(--print);
+        color: #fff;
+        text-shadow: 0 0 0.4em color-mix(in srgb, var(--rc) 60%, transparent);
+        overflow-wrap: anywhere;
+      }
+      .val.txt {
+        font-size: 1.8em;
+        line-height: 1.02;
+      }
+      .val.long {
+        font-size: 1.3em;
+      }
+      .unit {
+        text-align: center;
+        font-size: 0.8em;
+        opacity: 0.75;
+        margin-top: 0.3em;
+      }
+      .in h3 {
+        text-align: center;
+        font: 800 1.15em/1.1 var(--print);
+        letter-spacing: 0.04em;
+        color: var(--rc);
+        margin-top: 0.7em;
+      }
+      .in p {
+        text-align: center;
+        font-size: 0.78em;
+        line-height: 1.35;
+        opacity: 0.85;
+        margin-top: 0.4em;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .in footer {
+        margin-top: auto;
+        text-align: center;
+        font: 600 0.7em/1 var(--print);
+        letter-spacing: 0.14em;
+        opacity: 0.5;
+      }
+      .holo {
+        position: absolute;
+        inset: 0;
+        border-radius: 1em;
+        pointer-events: none;
+        mix-blend-mode: color-dodge;
+        opacity: var(--ho, 0);
+        background:
+          linear-gradient(
+            115deg,
+            transparent calc(var(--mx, 50%) - 30%),
+            rgba(255, 80, 160, 0.5) calc(var(--mx, 50%) - 15%),
+            rgba(80, 200, 255, 0.5) var(--mx, 50%),
+            rgba(160, 255, 120, 0.45) calc(var(--mx, 50%) + 15%),
+            transparent calc(var(--mx, 50%) + 30%)
+          );
+      }
+      .r-rare {
+        --ho: 0.25;
+      }
+      .r-epic {
+        --ho: 0.4;
+      }
+      .r-legendary {
+        --ho: 0.6;
+      }
+      .r-legendary .holo {
+        background-image:
+          radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.7) 0 1px, transparent 2px),
+          radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.7) 0 1px, transparent 2px),
+          radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.6) 0 1px, transparent 2px),
+          linear-gradient(
+            115deg,
+            transparent calc(var(--mx, 50%) - 30%),
+            rgba(255, 210, 90, 0.6) calc(var(--mx, 50%) - 12%),
+            rgba(255, 255, 255, 0.6) var(--mx, 50%),
+            rgba(255, 140, 60, 0.5) calc(var(--mx, 50%) + 14%),
+            transparent calc(var(--mx, 50%) + 30%)
+          );
+        background-size:
+          37px 41px,
+          53px 47px,
+          61px 59px,
+          auto;
+      }
+      .card.focus {
+        z-index: 60 !important;
+      }
+
+      /* text and controls */
+      #hint {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: max(18px, env(safe-area-inset-top));
+        text-align: center;
+        font: 700 18px/1.2 var(--print);
+        letter-spacing: 0.06em;
+        opacity: 0.85;
+        z-index: 50;
+        padding: 0 70px;
+        transition: opacity 0.4s;
+      }
+      #ui {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: max(16px, env(safe-area-inset-bottom));
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        z-index: 50;
+        padding: 0 12px;
+      }
+      #ui button {
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.08);
+        font: 700 15px var(--print);
+        letter-spacing: 0.06em;
+      }
+      #ui button.main {
+        background: var(--legendary);
+        color: #1b1405;
+        border-color: transparent;
+      }
+      #ui .later {
+        display: none;
+      }
+      body.done #ui .later {
+        display: inline-block;
+      }
+      #snd {
+        position: absolute;
+        top: max(12px, env(safe-area-inset-top));
+        right: 12px;
+        z-index: 51;
+        min-width: 44px;
+        height: 44px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.08);
+        font: 700 13px var(--print);
+        letter-spacing: 0.06em;
+        padding: 0 12px;
+      }
+      #fine {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: max(68px, calc(env(safe-area-inset-bottom) + 64px));
+        text-align: center;
+        font-size: 12px;
+        opacity: 0;
+        z-index: 50;
+        transition: opacity 0.6s;
+      }
+      body.done #fine {
+        opacity: 0.55;
+      }
+      #modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(5, 6, 9, 0.86);
+        display: none;
+        place-items: center;
+        z-index: 90;
+        padding: 20px;
+      }
+      #modal.on {
+        display: grid;
+      }
+      #modal img {
+        max-width: min(92vw, 420px);
+        max-height: 72vh;
+        border-radius: 8px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+      }
+      #modal .acts {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 14px;
+        font: 700 16px var(--print);
+      }
+      #modal a,
+      #modal button {
+        background: #f3efe6;
+        color: #111;
+        border: 0;
+        border-radius: 999px;
+        padding: 10px 18px;
+        text-decoration: none;
+      }
+      #modal p {
+        font-size: 14px;
+        text-align: center;
+        margin-top: 8px;
+        opacity: 0.8;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #pack {
+          animation: none;
+        }
+        .card,
+        .flip,
+        .tilt,
+        #ptop {
+          transition-duration: 0.01s !important;
+        }
+        .card.up .front {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <div id="beam"></div>
+      <div id="floor"><i></i><i></i><i></i></div>
+      <div id="pack" tabindex="0" role="button" aria-label="Card pack. Swipe across the top or press Enter to tear it open.">
+        <div class="foil" id="ptop"><div class="crimp"></div><div class="tearline"></div><span class="notch">Tear here ›</span></div>
+        <div class="foil" id="pbody"><div class="print" id="print"></div><div class="crimp"></div></div>
+        <div id="glare"></div>
+      </div>
+      <div id="deck" aria-live="polite"></div>
+      <div id="flash"></div>
+      <canvas id="fx"></canvas>
+      <p id="hint">Swipe across the top to tear it open</p>
+      <button id="snd" aria-label="Sound on" aria-pressed="true">Sound</button>
+      <p id="fine"></p>
+      <div id="ui">
+        <button class="later main" data-act="card">Save share card</button>
+        <button class="later" data-act="again">Open again</button>
+      </div>
+    </div>
+    <div id="modal" role="dialog" aria-label="Share card">
+      <div>
+        <img id="cardimg" alt="Your share card" />
+        <div class="acts"><a id="dl" download="wrapped-pack.png">Download</a><button id="close">Close</button></div>
+        <p>If Download does nothing, right-click the image (or press and hold on a phone) to save it.</p>
+      </div>
+    </div>
+
+    <!-- BOOK DATA: replace only the JSON between these two script tags -->
+    <script type="application/json" id="book-data">
+      {
+        "vendor": "Your AI",
+        "year": 2026,
+        "name": "Your name",
+        "generated": "2026-12-13",
+        "source": { "stats": "none", "note": "" },
+        "stats": {},
+        "story": {
+          "headline": "Run the skill to fill this pack with your year.",
+          "builds": [],
+          "topics": [],
+          "quotes": [],
+          "badges": [],
+          "skills_2027": [],
+          "postcard": null,
+          "playbook": { "bets": [], "keep": [], "stop": [] },
+          "closing": ""
+        }
+      }
+    </script>
+
+    <script>
+      (() => {
+        "use strict";
+        const $ = (s) => document.querySelector(s);
+        const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const num = (v) => typeof v === "number" && isFinite(v);
+        const esc = (v) =>
+          String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+        const fmt = (n) => Math.round(n).toLocaleString("en-US");
+        const fmtC = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e4 ? Math.round(n / 1e3) + "k" : fmt(n));
+        const hr = (h) => (h % 12 || 12) + (h < 12 ? " am" : " pm");
+
+        const D = JSON.parse($("#book-data").textContent || "{}");
+        D.stats = D.stats || {};
+        D.story = D.story || {};
+        D.source = D.source || {};
+        D.vendor = D.vendor || "Your AI";
+        D.year = D.year || new Date().getFullYear();
+        document.title = `${D.vendor} & You – ${D.year} Wrapped card pack`;
+
+        // Pack foil per app: its own colors. No logos.
+        const PACKS = {
+          chatgpt: { base: "#c8961e", hi: "#ffe8a3", lo: "#6e4b0c", ink: "#3a2600" },
+          gemini: { base: "#3d4c9e", hi: "#dfe6ff", lo: "#141a44", ink: "#f1f3ff" },
+          claude: { base: "#b8673f", hi: "#ffd3b8", lo: "#5a2414", ink: "#2a0f06" },
+        };
+        const P = PACKS[String(D.vendor).toLowerCase().replace(/[^a-z]/g, "")] || PACKS.chatgpt;
+        document.querySelectorAll(".foil").forEach((el) => {
+          el.style.setProperty("--base", P.base);
+          el.style.setProperty("--hi", P.hi);
+          el.style.setProperty("--lo", P.lo);
+        });
+        $("#pack").style.setProperty("--pink", P.ink);
+        // serrated crimp edges, top and bottom
+        (function zigzag() {
+          const top = ["0 100%", "0 7px"],
+            bot = ["0 0", "100% 0"];
+          for (let i = 0; i <= 50; i++) top.push(`${i * 2}% ${i % 2 ? 0 : 7}px`);
+          top.push("100% 100%");
+          for (let i = 50; i >= 0; i--) bot.push(`${i * 2}% calc(100% - ${i % 2 ? 0 : 7}px)`);
+          $("#ptop").style.clipPath = `polygon(${top.join(",")})`;
+          $("#pbody").style.clipPath = `polygon(${bot.join(",")})`;
+        })();
+
+        // ---------- cards: the user's top 5, built only from their data ----------
+        const ICONS = {
+          cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+          flame: '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-2-1-4 0-7z"/>',
+          chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+          clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+          hammer: '<path d="M14 4l6 6-3 3-6-6zM12 9l-8 8 3 3 8-8"/>',
+          star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+          tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+          trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/>',
+          words: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+          quote: '<path d="M9 7H5v6h4v-2a4 4 0 0 1-4 4M19 7h-4v6h4v-2a4 4 0 0 1-4 4"/>',
+        };
+        function makeCards() {
+          const s = D.stats,
+            st = D.story,
+            e = D.source.stats === "estimate" ? "≈" : "";
+          const pool = [];
+          // ordered from most to least impressive; the first becomes the legendary card
+          const pc = st.postcard;
+          if (pc && pc.title) pool.push({ icon: "trophy", title: "Moment of the year", value: pc.title, text: pc.text });
+          if (num(s.longest_streak) && s.longest_streak > 1)
+            pool.push({ icon: "flame", title: "Longest streak", value: e + s.longest_streak, unit: "days in a row" });
+          if (num(s.active_days)) pool.push({ icon: "cal", title: "Days active", value: e + fmt(s.active_days), unit: `in ${D.year}` });
+          if (num(s.messages))
+            pool.push({ icon: "chat", title: "Messages sent", value: fmtC(s.messages), unit: num(s.chats) ? `across ${fmt(s.chats)} chats` : "" });
+          else if (num(s.chats)) pool.push({ icon: "chat", title: "Chats", value: e + fmt(s.chats), unit: "this year" });
+          const b = st.builds || [];
+          if (b.length)
+            pool.push({ icon: "hammer", title: b.length > 1 ? "Things you built" : "Thing you built", value: String(b.length), text: b.slice(0, 3).map((x) => x.name).join(" · ") });
+          const badge = (x) => ({ icon: "star", title: "Badge earned", value: x.label, text: x.why });
+          const topic = (x, i) => ({ icon: "tag", title: i ? "Big topic" : "Top topic", value: x.name, text: x.note });
+          const quote = (q) => ({ icon: "quote", title: "In your words", value: `“${q.text}”`, text: q.from });
+          const badges = st.badges || [],
+            topics = [...(st.topics || [])].sort((a, z) => (z.weight || 0) - (a.weight || 0)),
+            quotes = st.quotes || [];
+          // one of each kind first, so the hand stays varied
+          if (badges[0]) pool.push(badge(badges[0]));
+          if (topics[0]) pool.push(topic(topics[0], 0));
+          if (num(s.peak_hour)) pool.push({ icon: "clock", title: "Peak hour", value: hr(s.peak_hour), unit: s.peak_day ? `mostly on ${s.peak_day}s` : "" });
+          if (num(s.words)) pool.push({ icon: "words", title: "Words between you", value: fmtC(s.words) });
+          if (quotes[0]) pool.push(quote(quotes[0]));
+          badges.slice(1).forEach((x) => pool.push(badge(x)));
+          topics.slice(1).forEach((x, i) => pool.push(topic(x, i + 1)));
+          quotes.slice(1).forEach((q) => pool.push(quote(q)));
+          const top = pool.slice(0, 5);
+          const R = ["legendary", "epic", "rare", "rare", "common"];
+          top.forEach((c, i) => (c.rarity = R[i]));
+          return top.reverse(); // common first, legendary last
+        }
+        const cards = makeCards();
+        const N = cards.length;
+
+        $("#print").innerHTML =
+          `<p class="kick">Card pack</p><h1>${esc(D.vendor)}<br>&amp; You</h1><p class="yr">${esc(D.year)} Wrapped</p>` +
+          `<p class="count">${N ? `${N} cards inside` : "Empty pack"}</p>`;
+        $("#fine").textContent = `Unofficial. Made with the “${D.vendor} & You” skill. Your data stays in this page.`;
+
+        function cardHTML(c, i) {
+          const isNum = /^[≈]?[\d,.]+[kM]?$/.test(c.value);
+          const cls = isNum ? "" : c.value.length > 24 ? "txt long" : "txt";
+          return `<div class="card r-${c.rarity}" data-i="${i}" role="button" tabindex="-1" aria-label="Card ${i + 1} of ${N}">
+            <div class="tilt"><div class="flip">
+              <div class="face back"><div class="em">AI &amp; You<small>${esc(D.year)}</small></div></div>
+              <div class="face front"><div class="in">
+                <header><span class="rar">${c.rarity[0].toUpperCase() + c.rarity.slice(1)}</span><span class="num">${i + 1}/${N}</span></header>
+                <div class="art"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[c.icon]}</svg></div>
+                <div class="val ${cls}">${esc(c.value)}</div>
+                ${c.unit ? `<div class="unit">${esc(c.unit)}</div>` : ""}
+                <h3>${esc(c.title)}</h3>
+                ${c.text ? `<p>${esc(c.text)}</p>` : ""}
+                <footer>${esc(D.vendor)} &amp; You · ${esc(D.year)}</footer>
+              </div><div class="holo"></div></div>
+            </div></div></div>`;
+        }
+        $("#deck").innerHTML = cards.map(cardHTML).join("");
+        const els = [...document.querySelectorAll(".card")];
+        els.forEach((el) => el.classList.add("hidden"));
+
+        // ---------- sizes and positions ----------
+        let narrow = false;
+        function sizes() {
+          const vw = innerWidth,
+            vh = innerHeight;
+          narrow = vw < 700;
+          const ch = Math.min(vh * 0.6, 470, (vw * 0.78) / 0.7);
+          const ph = Math.min(vh * 0.62, 520, (vw * 0.72) / 0.66);
+          const r = document.documentElement.style;
+          r.setProperty("--ch", ch + "px");
+          r.setProperty("--cw", ch * 0.7 + "px");
+          r.setProperty("--ph", ph + "px");
+          r.setProperty("--pw", ph * 0.66 + "px");
+          place();
+        }
+        let phase = "sealed", // sealed → open → reveal → done
+          cur = 0, // index of the card on top
+          focus = -1;
+        function set(el, x, y, r, s, z) {
+          el.style.setProperty("--x", x + "px");
+          el.style.setProperty("--y", y + "px");
+          el.style.setProperty("--r", r + "deg");
+          el.style.setProperty("--s", s);
+          el.style.zIndex = z;
+        }
+        function place() {
+          const cw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cw"));
+          const vh = innerHeight;
+          els.forEach((el, i) => {
+            if (phase === "done") {
+              const m = (N - 1) / 2,
+                d = i - m;
+              if (i === focus) return set(el, 0, -vh * 0.02, 0, narrow ? 0.95 : 1, 60);
+              const sc = narrow ? 0.5 : 0.7;
+              const fit = N > 1 ? (innerWidth - cw * sc - (narrow ? 70 : 40)) / (N - 1) : 0;
+              const gap = Math.max(0, Math.min(narrow ? cw * 0.3 : cw * 0.8, fit));
+              set(el, d * gap, Math.abs(d) * Math.abs(d) * (narrow ? 5 : 10), d * (narrow ? 6 : 4), sc, 10 + i);
+            } else if (i < cur) {
+              // revealed cards gather in a small fan at the bottom
+              const m = (cur - 1) / 2,
+                d = i - m;
+              set(el, d * cw * (narrow ? 0.2 : 0.32), vh * 0.33, d * 6, narrow ? 0.34 : 0.4, 10 + i);
+            } else {
+              const k = i - cur; // 0 is on top
+              set(el, k * 2, k * 5, k ? (k % 2 ? 2 : -2) : 0, 1, 40 - k);
+            }
+          });
+        }
+        addEventListener("resize", () => {
+          clearTimeout(sizes.t);
+          sizes.t = setTimeout(sizes, 100);
+        });
+
+        // ---------- sound: made in the browser, off until the first tap ----------
+        let ac = null,
+          mute = false,
+          noise = null;
+        function wake() {
+          if (ac) return;
+          try {
+            ac = new (window.AudioContext || window.webkitAudioContext)();
+            noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+            const ch = noise.getChannelData(0);
+            for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+          } catch (_) {
+            ac = null;
+          }
+        }
+        function hiss(f0, f1, dur, vol, type = "bandpass") {
+          if (!ac || mute) return;
+          const t = ac.currentTime,
+            s = ac.createBufferSource(),
+            f = ac.createBiquadFilter(),
+            g = ac.createGain();
+          s.buffer = noise;
+          f.type = type;
+          f.Q.value = 0.8;
+          f.frequency.setValueAtTime(f0, t);
+          f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          s.connect(f).connect(g).connect(ac.destination);
+          s.start(t);
+          s.stop(t + dur + 0.05);
+        }
+        function tone(freq, at, dur, vol, type = "triangle") {
+          if (!ac || mute) return;
+          const t = ac.currentTime + at,
+            o = ac.createOscillator(),
+            g = ac.createGain();
+          o.type = type;
+          o.frequency.value = freq;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(g).connect(ac.destination);
+          o.start(t);
+          o.stop(t + dur + 0.05);
+        }
+        const CHIMES = {
+          common: [660],
+          rare: [660, 880],
+          epic: [523, 659, 784],
+          legendary: [523, 659, 784, 1047, 1319],
+        };
+        function chime(r) {
+          CHIMES[r].forEach((f, i) => tone(f, i * 0.09, r === "legendary" ? 1.2 : 0.6, 0.12));
+          if (r === "legendary") hiss(6000, 9000, 1.2, 0.05, "highpass");
+        }
+        $("#snd").onclick = () => {
+          wake();
+          mute = !mute;
+          $("#snd").textContent = mute ? "Muted" : "Sound";
+          $("#snd").setAttribute("aria-pressed", String(!mute));
+          $("#snd").setAttribute("aria-label", mute ? "Sound off" : "Sound on");
+        };
+
+        // ---------- particles ----------
+        const cv = $("#fx"),
+          cx = cv.getContext("2d");
+        let parts = [];
+        function fitCanvas() {
+          const dpr = Math.min(2, devicePixelRatio || 1);
+          cv.width = innerWidth * dpr;
+          cv.height = innerHeight * dpr;
+          cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        function burst(x, y, color, count, speed) {
+          if (RM) return;
+          for (let i = 0; i < count; i++) {
+            const a = Math.random() * Math.PI * 2,
+              v = speed * (0.3 + Math.random());
+            parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - speed * 0.4, life: 1, size: 1 + Math.random() * 2.5, color, g: 0.06 });
+          }
+        }
+        function dust() {
+          if (RM || parts.length > 400) return;
+          parts.push({
+            x: innerWidth / 2 + (Math.random() - 0.5) * innerWidth * 0.5,
+            y: innerHeight * (0.3 + Math.random() * 0.6),
+            vx: (Math.random() - 0.5) * 0.15,
+            vy: -0.1 - Math.random() * 0.25,
+            life: 1,
+            size: 0.6 + Math.random() * 1.4,
+            color: "255,230,180",
+            g: 0,
+            slow: true,
+          });
+        }
+        (function loop() {
+          cx.clearRect(0, 0, innerWidth, innerHeight);
+          if (Math.random() < 0.3) dust();
+          parts = parts.filter((p) => p.life > 0);
+          for (const p of parts) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += p.g;
+            p.life -= p.slow ? 0.004 : 0.012;
+            cx.fillStyle = `rgba(${p.color},${Math.max(0, p.life) * (p.slow ? 0.5 : 1)})`;
+            cx.beginPath();
+            cx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            cx.fill();
+          }
+          requestAnimationFrame(loop);
+        })();
+        const RGB = { common: "200,210,220", rare: "90,170,255", epic: "190,140,255", legendary: "255,214,110" };
+
+        // ---------- tearing the pack ----------
+        const pack = $("#pack"),
+          top = $("#ptop");
+        let drag = null;
+        function tearView(p, dir) {
+          top.style.setProperty("--ox", dir > 0 ? "100%" : "0%");
+          top.style.transform = `rotate(${-dir * p * 14}deg) translateY(${-p * 10}px)`;
+        }
+        pack.addEventListener("pointerdown", (e) => {
+          if (phase !== "sealed") return;
+          wake();
+          drag = { x: e.clientX, y: e.clientY, p: 0, dir: 1, last: 0 };
+          pack.setPointerCapture(e.pointerId);
+        });
+        pack.addEventListener("pointermove", (e) => {
+          const r = pack.getBoundingClientRect();
+          pack.style.setProperty("--gx", ((e.clientX - r.left) / r.width) * 100 + "%");
+          pack.style.setProperty("--gy", ((e.clientY - r.top) / r.height) * 100 + "%");
+          if (!drag || phase !== "sealed") return;
+          const dx = e.clientX - drag.x;
+          drag.dir = dx >= 0 ? 1 : -1;
+          drag.p = Math.min(1, Math.abs(dx) / (r.width * 0.8));
+          tearView(drag.p, drag.dir);
+          const now = performance.now();
+          if (now - drag.last > 70 && Math.abs(dx) > 6) {
+            drag.last = now;
+            hiss(5000, 2500, 0.08, 0.08);
+          }
+        });
+        pack.addEventListener("pointerup", () => {
+          if (!drag || phase !== "sealed") return;
+          const d = drag;
+          drag = null;
+          if (d.p > 0.5) tearOpen(d.dir);
+          else if (d.p < 0.04) autoTear();
+          else tearView(0, d.dir);
+        });
+        pack.addEventListener("keydown", (e) => {
+          if ((e.key === "Enter" || e.key === " ") && phase === "sealed") {
+            e.preventDefault();
+            wake();
+            autoTear();
+          }
+        });
+        function autoTear() {
+          if (RM) return tearOpen(1);
+          let p = 0;
+          const step = () => {
+            p += 0.08;
+            tearView(Math.min(p, 1), 1);
+            if (p < 1) {
+              if (Math.round(p * 100) % 24 === 0) hiss(5000, 2500, 0.08, 0.08);
+              requestAnimationFrame(step);
+            } else tearOpen(1);
+          };
+          step();
+        }
+        function tearOpen(dir) {
+          if (phase !== "sealed") return;
+          phase = "open";
+          if (!N) {
+            $("#hint").textContent = "This pack is empty. Run the skill to fill it.";
+            return;
+          }
+          hiss(4200, 1200, 0.35, 0.35);
+          top.classList.add("fly");
+          top.style.transform = `translate(${dir * 45}vw, -35vh) rotate(${dir * 50}deg)`;
+          $("#glare").style.opacity = 0;
+          const r = pack.getBoundingClientRect();
+          burst(r.left + r.width / 2, r.top + r.height * 0.15, "255,236,190", 70, 5);
+          flash("rgba(255,240,200,.9)");
+          setTimeout(() => {
+            hiss(300, 2200, 0.5, 0.2, "lowpass");
+            pack.classList.add("gone");
+            els.forEach((el, i) => {
+              el.classList.remove("hidden");
+              set(el, 0, innerHeight * 0.25, 0, 0.5, 40 - i);
+            });
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+              phase = "reveal";
+              cur = 0;
+              place();
+              $("#hint").textContent = "Tap the card to flip it";
+              els[0].focus();
+            }));
+          }, 450);
+        }
+        function flash(color) {
+          if (RM) return;
+          const f = $("#flash");
+          f.style.setProperty("--fl", color);
+          f.classList.remove("go");
+          void f.offsetWidth;
+          f.classList.add("go");
+        }
+
+        // ---------- revealing cards ----------
+        function advance() {
+          if (phase !== "reveal") return;
+          const el = els[cur],
+            c = cards[cur];
+          if (!el.classList.contains("up")) {
+            el.classList.add("up");
+            hiss(2500, 900, 0.15, 0.08);
+            setTimeout(() => {
+              const r = el.getBoundingClientRect();
+              const big = c.rarity === "legendary";
+              burst(r.left + r.width / 2, r.top + r.height / 2, RGB[c.rarity], big ? 160 : c.rarity === "epic" ? 90 : 45, big ? 7 : 5);
+              if (big || c.rarity === "epic") flash(`rgba(${RGB[c.rarity]},.75)`);
+              chime(c.rarity);
+            }, RM ? 0 : 380);
+            $("#hint").textContent = cur === N - 1 ? "Tap to see your whole hand" : "Tap for the next card";
+          } else if (cur < N - 1) {
+            cur++;
+            place();
+            els[cur].focus();
+          } else {
+            finish();
+          }
+        }
+        function finish() {
+          phase = "done";
+          cur = N;
+          document.body.classList.add("done");
+          $("#beam").style.opacity = 0.5;
+          place();
+          if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+          $("#hint").textContent = `Your ${D.year} hand. Tap a card.`;
+        }
+        $("#deck").addEventListener("click", (e) => {
+          const el = e.target.closest(".card");
+          if (!el) return;
+          wake();
+          const i = +el.dataset.i;
+          if (phase === "reveal" && i === cur) advance();
+          else if (phase === "done") {
+            focus = focus === i ? -1 : i;
+            els.forEach((x, k) => x.classList.toggle("focus", k === focus));
+            place();
+          }
+        });
+        addEventListener("keydown", (e) => {
+          if (phase === "reveal" && (e.key === "Enter" || e.key === " " || e.key === "ArrowRight")) {
+            e.preventDefault();
+            advance();
+          } else if (e.key === "Escape") {
+            $("#modal").classList.remove("on");
+            if (phase === "done" && focus >= 0) {
+              focus = -1;
+              els.forEach((x) => x.classList.remove("focus"));
+              place();
+            }
+          }
+        });
+
+        // ---------- tilt and shine ----------
+        if (!RM) {
+          addEventListener("pointermove", (e) => {
+            const nx = e.clientX / innerWidth - 0.5,
+              ny = e.clientY / innerHeight - 0.5;
+            if (phase === "sealed") {
+              pack.style.setProperty("--tx", (-ny * 10).toFixed(2) + "deg");
+              pack.style.setProperty("--ty", (nx * 14).toFixed(2) + "deg");
+            }
+            const el = e.target.closest && e.target.closest(".card.up");
+            els.forEach((c) => {
+              if (c !== el) {
+                c.style.setProperty("--rx", "0deg");
+                c.style.setProperty("--ry", "0deg");
+              }
+            });
+            if (el) {
+              const r = el.getBoundingClientRect(),
+                px = (e.clientX - r.left) / r.width,
+                py = (e.clientY - r.top) / r.height;
+              el.style.setProperty("--rx", ((0.5 - py) * 18).toFixed(1) + "deg");
+              el.style.setProperty("--ry", ((px - 0.5) * 22).toFixed(1) + "deg");
+              el.style.setProperty("--mx", (px * 100).toFixed(0) + "%");
+            }
+          });
+        }
+
+        // ---------- open again ----------
+        function reset() {
+          phase = "sealed";
+          cur = 0;
+          focus = -1;
+          document.body.classList.remove("done");
+          $("#beam").style.opacity = 1;
+          els.forEach((el) => {
+            el.classList.remove("up", "focus");
+            el.classList.add("hidden");
+          });
+          top.classList.remove("fly");
+          top.style.transform = "";
+          $("#glare").style.opacity = 1;
+          pack.classList.remove("gone");
+          $("#hint").textContent = "Swipe across the top to tear it open";
+          pack.focus();
+        }
+
+        // ---------- share card (drawn on canvas, no libraries) ----------
+        function rr(c, x, y, w, h, r) {
+          c.beginPath();
+          c.moveTo(x + r, y);
+          c.arcTo(x + w, y, x + w, y + h, r);
+          c.arcTo(x + w, y + h, x, y + h, r);
+          c.arcTo(x, y + h, x, y, r);
+          c.arcTo(x, y, x + w, y, r);
+          c.closePath();
+        }
+        function fitText(c, t, max, size, font) {
+          let s = size;
+          do c.font = `${font} ${s}px ${PF}`;
+          while (c.measureText(t).width > max && (s -= 2) > 14);
+          if (c.measureText(t).width > max) {
+            while (t.length > 1 && c.measureText(t + "…").width > max) t = t.slice(0, -1);
+            t += "…";
+          }
+          return t;
+        }
+        const PF = '"Big Shoulders Display","Bahnschrift Condensed","Arial Narrow","Roboto Condensed",sans-serif';
+        const HEX = { common: "#aab3bd", rare: "#4aa3ff", epic: "#b07bff", legendary: "#ffcf5a" };
+        function shareCard() {
+          const W = 1080,
+            H = 1350,
+            cv = document.createElement("canvas");
+          cv.width = W;
+          cv.height = H;
+          const c = cv.getContext("2d");
+          const bg = c.createRadialGradient(W / 2, 380, 50, W / 2, 500, 900);
+          bg.addColorStop(0, "#2a2419");
+          bg.addColorStop(1, "#0b0c10");
+          c.fillStyle = bg;
+          c.fillRect(0, 0, W, H);
+          c.fillStyle = "#f3efe6";
+          c.textAlign = "center";
+          c.font = `800 34px ${PF}`;
+          c.fillText("CARD PACK", W / 2, 110);
+          c.font = `800 96px ${PF}`;
+          c.fillText(fitText(c, `${D.vendor} & You`, 960, 96, "800"), W / 2, 210);
+          c.font = `800 54px ${PF}`;
+          c.fillText(`${D.year} Wrapped${D.name ? " · " + D.name : ""}`, W / 2, 280);
+          const order = [...cards].reverse(); // legendary first
+          const pos = [
+            [390, 340],
+            [60, 340],
+            [720, 340],
+            [225, 820],
+            [555, 820],
+          ];
+          order.forEach((card, k) => {
+            const [x, y] = pos[k],
+              w = 300,
+              h = 440,
+              col = HEX[card.rarity];
+            c.save();
+            c.shadowColor = col;
+            c.shadowBlur = card.rarity === "common" ? 10 : 40;
+            rr(c, x, y, w, h, 22);
+            c.fillStyle = col;
+            c.fill();
+            c.restore();
+            rr(c, x + 10, y + 10, w - 20, h - 20, 16);
+            c.fillStyle = "#12151c";
+            c.fill();
+            c.fillStyle = col;
+            c.font = `700 22px ${PF}`;
+            c.fillText(card.rarity.toUpperCase(), x + w / 2, y + 52);
+            c.fillStyle = "#ffffff";
+            const t = fitText(c, card.value, w - 50, /^[≈]?[\d,.]+[kM]?$/.test(card.value) ? 100 : 54, "800");
+            c.fillText(t, x + w / 2, y + 230);
+            if (card.unit) {
+              c.fillStyle = "rgba(243,239,230,.75)";
+              c.font = `600 22px ${PF}`;
+              c.fillText(card.unit, x + w / 2, y + 272);
+            }
+            c.fillStyle = col;
+            c.fillText(fitText(c, card.title, w - 50, 32, "800"), x + w / 2, y + 340);
+            c.fillStyle = "rgba(243,239,230,.5)";
+            c.font = `600 18px ${PF}`;
+            c.fillText(`${D.vendor} & You · ${D.year}`, x + w / 2, y + h - 34);
+          });
+          c.fillStyle = "rgba(243,239,230,.6)";
+          c.font = `600 26px ${PF}`;
+          c.fillText(`Unofficial · made with the “${D.vendor} & You” skill`, W / 2, H - 40);
+          const url = cv.toDataURL("image/png");
+          $("#cardimg").src = url;
+          $("#dl").href = url;
+          $("#dl").download = `${String(D.vendor).toLowerCase().replace(/\W+/g, "-")}-and-you-${D.year}-pack.png`;
+          $("#modal").classList.add("on");
+        }
+        $("#ui").addEventListener("click", (e) => {
+          const b = e.target.closest("[data-act]");
+          if (!b) return;
+          wake();
+          if (b.dataset.act === "card") shareCard();
+          if (b.dataset.act === "again") reset();
+        });
+        $("#close").onclick = () => $("#modal").classList.remove("on");
+        $("#modal").onclick = (e) => {
+          if (e.target.id === "modal") $("#modal").classList.remove("on");
+        };
+
+        Object.defineProperty(window, "__pack", { get: () => ({ D, cards, phase }) });
+        addEventListener("resize", fitCanvas);
+        fitCanvas();
+        sizes();
+      })();
+    </script>
+  </body>
+</html>

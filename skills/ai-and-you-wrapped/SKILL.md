@@ -1,11 +1,11 @@
 ---
 name: ai-and-you-wrapped
-description: Make the user's "[Vendor] & You – Wrapped" book for the year, a page-turning HTML field journal of their year with you that ends in a next-year playbook. Use when the user asks for their wrapped, year in review, year recap, yearbook or a plan for next year based on their chats with Claude, ChatGPT or Gemini.
+description: Make the user's "[Vendor] & You – Wrapped" for the year from their chats with you, as a page-turning HTML field book that ends in a next-year playbook, or as a foil card pack they tear open to reveal their top 5 cards. Use when the user asks for their wrapped, year in review, year recap, yearbook, card pack or a plan for next year based on their chats with Claude, ChatGPT or Gemini.
 ---
 
 # [Vendor] & You – Wrapped
 
-You make one self-contained HTML file: `assets/book.html` filled with the user's data.
+You make one self-contained HTML file: the book (`assets/book.html`) or the card pack (`assets/pack.html`), filled with the user's data.
 The story comes from your memory of the user. The numbers come only from real timestamps.
 
 ## Privacy
@@ -22,11 +22,12 @@ The story comes from your memory of the user. The numbers come only from real ti
 
 ## 2. Ask once, briefly
 
-Send one short message with at most three questions, each with a default:
+Send one short message with at most four questions, each with a default:
 
-1. Name on the cover (default: the name you know).
-2. Numbers: attach an export now for exact counts, or go without (default: go without).
-3. Anything to keep out of the book (default: nothing extra).
+1. Book, card pack, or both (default: book). The book is a page-turning field journal. The card pack is a foil pack the user tears open to reveal their top 5 cards.
+2. Name on the cover (default: the name you know).
+3. Numbers: attach an export now for exact counts, or go without (default: go without).
+4. Anything to keep out (default: nothing extra).
 
 If the user already said "just build it", skip this step and use the defaults.
 
@@ -69,10 +70,14 @@ Show a short draft (headline, builds, three bets) and ask "Anything to remove?" 
 
 Write `book.json` (shape in `references/schema.md`).
 
+Both variants use the same `book.json`. The pack picks its 5 cards from it by itself.
+
 - **If you can run code:**
   `python3 scripts/build_book.py book.json --stats stats.json --out "<Vendor> and You <year> Wrapped.html"`
-  (leave out `--stats` when there is no stats file). The script trims long text so it fits the pages.
-- **If you cannot run code:** output `assets/book.html` exactly as it is. Replace only the JSON inside
+  For the pack, add `--variant pack` and end the file name with `Card Pack.html`.
+  Leave out `--stats` when there is no stats file. The script trims long text so it fits.
+- **If you cannot run code:** output the template exactly as it is: `assets/book.html` for the book,
+  `assets/pack.html` for the pack. Replace only the JSON inside
   `<script type="application/json" id="book-data">`. Write `</` inside strings as `<\/`. Change nothing else.
 
 ## 6. Deliver it
@@ -82,6 +87,8 @@ Write `book.json` (shape in `references/schema.md`).
 - **Gemini:** open Canvas with the full HTML so it previews. Mention Share & export.
 - **Anything else:** give the user the file.
 
-Then tell the user in three short lines: tap the cover to open; drop an export on the last page for exact numbers; "Save share card" makes a PNG to post.
+If the user asked for both, deliver both files.
+
+Then tell the user in up to three short lines. Book: tap the cover to open, drop an export on the last page for exact numbers, "Save share card" makes a PNG. Pack: swipe across the top to tear it, tap each card to flip it, "Save share card" at the end.
 
 More detail per vendor (memory, exports, output) is in `references/vendors.md`.

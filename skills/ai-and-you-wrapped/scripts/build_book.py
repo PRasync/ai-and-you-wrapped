@@ -10,7 +10,10 @@ The script trims over-long text so it fits the pages, and prints what it trimmed
 import argparse, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TEMPLATE = os.path.join(HERE, "..", "assets", "book.html")
+TEMPLATES = {
+    "book": os.path.join(HERE, "..", "assets", "book.html"),
+    "pack": os.path.join(HERE, "..", "assets", "pack.html"),
+}
 MARK = re.compile(r'(<script type="application/json" id="book-data">)(.*?)(</script>)', re.S)
 
 LIMITS = {  # path: (max items, {field: max chars})
@@ -78,7 +81,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("data", help="book.json")
     ap.add_argument("--stats", help="stats.json from export_stats.py")
-    ap.add_argument("--template", default=TEMPLATE)
+    ap.add_argument("--variant", choices=sorted(TEMPLATES), default="book",
+                    help="book: page-turning field book; pack: card pack with your top 5 cards")
+    ap.add_argument("--template", help="custom template path (overrides --variant)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     with open(a.data, encoding="utf-8") as f:
@@ -89,7 +94,7 @@ def main():
         d["stats"] = st.get("stats", {})
         d["source"] = st.get("source", {})
     d = clean(d)
-    with open(a.template, encoding="utf-8") as f:
+    with open(a.template or TEMPLATES[a.variant], encoding="utf-8") as f:
         html = f.read()
     if not MARK.search(html):
         sys.exit("Template is missing the book-data script tag.")
